@@ -1,0 +1,5 @@
+"NSDesktopFolderUsageDescription" = "Cove needs access to browse and organize files on your Desktop.";
+"NSDocumentsFolderUsageDescription" = "Cove needs access to browse and organize files in Documents.";
+"NSDownloadsFolderUsageDescription" = "Cove needs access to browse and organize your downloads.";
+"NSNetworkVolumesUsageDescription" = "Cove needs access to browse and organize files on network shares.";
+"NSRemovableVolumesUsageDescription" = "Cove needs access to browse and organize files on external drives.";

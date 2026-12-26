@@ -1,0 +1,5 @@
+"NSDesktopFolderUsageDescription" = "浏览和整理你在桌面选择的文件。";
+"NSDocumentsFolderUsageDescription" = "浏览和整理文稿文件夹中的文件。";
+"NSDownloadsFolderUsageDescription" = "浏览和整理下载的文件。";
+"NSNetworkVolumesUsageDescription" = "浏览和整理网络共享中的文件。";
+"NSRemovableVolumesUsageDescription" = "浏览和整理外接磁盘上的文件。";

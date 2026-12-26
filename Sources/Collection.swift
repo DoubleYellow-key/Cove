@@ -12,7 +12,7 @@ let kindWidth: CGFloat = 115
 
 final class FileView: NSView {
     static let folderIcon: NSImage = {
-        let image = NSImage(systemSymbolName:"folder.fill",accessibilityDescription:"文件夹")!
+        let image = NSImage(systemSymbolName:"folder.fill",accessibilityDescription:nil)!
         return image.withSymbolConfiguration(.init(paletteColors:[NSColor(srgbRed:1,green:0.79,blue:0.27,alpha:1)])) ?? image
     }()
     var entry: Entry?
@@ -22,7 +22,7 @@ final class FileView: NSView {
     var parentPath: String?
     static let stamp: DateFormatter = {
         let fmt = DateFormatter()
-        fmt.locale = Locale(identifier:"zh_CN")
+        fmt.locale = Locale(identifier:"en_US_POSIX")
         fmt.dateFormat = "yyyy/MM/dd  HH:mm"
         return fmt
     }()
@@ -107,31 +107,31 @@ final class FileCollection: NSCollectionView {
             b.updateSelection()
             let item = b.items[idx.item]
             if pane.selection.count == 1 {
-                menu.addItem(ActionItem("打开","arrow.up.forward.square") { model.open(pane) })
+                menu.addItem(ActionItem(tr("Open"),"arrow.up.forward.square") { model.open(pane) })
                 if item.directory {
-                    menu.addItem(ActionItem("在终端中打开","terminal") { model.terminal(item.url) })
-                    menu.addItem(ActionItem("在新标签页打开","plus.square.on.square") { model.add(item.url) })
-                    menu.addItem(ActionItem(model.favorites.contains(where:{$0.path == item.id}) ? "取消收藏" : "添加到收藏","star") { model.pin(item.url) })
+                    menu.addItem(ActionItem(tr("Open in Terminal"),"terminal") { model.terminal(item.url) })
+                    menu.addItem(ActionItem(tr("Open in New Tab"),"plus.square.on.square") { model.add(item.url) })
+                    menu.addItem(ActionItem(model.favorites.contains(where:{$0.path == item.id}) ? tr("Remove from Favorites") : tr("Add to Favorites"),"star") { model.pin(item.url) })
                 }
-                menu.addItem(ActionItem("快速查看","eye") { model.quickLook() })
-                menu.addItem(ActionItem("重新命名","pencil") { model.rename() })
+                menu.addItem(ActionItem(tr("Quick Look"),"eye") { model.quickLook() })
+                menu.addItem(ActionItem(tr("Rename"),"pencil") { model.rename() })
             }
             menu.addItem(.separator())
-            menu.addItem(ActionItem("复制","doc.on.doc") { model.copy() })
-            menu.addItem(ActionItem("复制路径","link") { model.copy(paths:true) })
+            menu.addItem(ActionItem(tr("Copy"),"doc.on.doc") { model.copy() })
+            menu.addItem(ActionItem(tr("Copy Path"),"link") { model.copy(paths:true) })
             if let other = model.other {
-                menu.addItem(ActionItem("复制到另一栏","rectangle.split.2x1") { model.transfer(pane.selected,into:other,move:false) })
-                menu.addItem(ActionItem("移动到另一栏","arrow.right.arrow.left") { model.transfer(pane.selected,into:other,move:true) })
+                menu.addItem(ActionItem(tr("Copy to Other Pane"),"rectangle.split.2x1") { model.transfer(pane.selected,into:other,move:false) })
+                menu.addItem(ActionItem(tr("Move to Other Pane"),"arrow.right.arrow.left") { model.transfer(pane.selected,into:other,move:true) })
             }
-            menu.addItem(ActionItem("在访达中显示","magnifyingglass") { model.reveal() })
+            menu.addItem(ActionItem(tr("Show in Finder"),"magnifyingglass") { model.reveal() })
             menu.addItem(.separator())
-            menu.addItem(ActionItem("移到废纸篓","trash") { model.trash() })
+            menu.addItem(ActionItem(tr("Move to Trash"),"trash") { model.trash() })
         } else {
             selectionIndexPaths = []; b.updateSelection()
-            menu.addItem(ActionItem("新建文件夹","folder.badge.plus") { model.create() })
-            menu.addItem(ActionItem("粘贴项目","doc.on.clipboard") { model.paste(move:false) })
-            menu.addItem(ActionItem("刷新","arrow.clockwise") { pane.load() })
-            menu.addItem(ActionItem(pane.query.hidden ? "隐藏不可见文件" : "显示隐藏文件","eye") { model.hidden() })
+            menu.addItem(ActionItem(tr("New Folder"),"folder.badge.plus") { model.create() })
+            menu.addItem(ActionItem(tr("Paste Items"),"doc.on.clipboard") { model.paste(move:false) })
+            menu.addItem(ActionItem(tr("Refresh"),"arrow.clockwise") { pane.load() })
+            menu.addItem(ActionItem(pane.query.hidden ? tr("Hide Hidden Files") : tr("Show Hidden Files"),"eye") { model.hidden() })
         }
         return menu
     }

@@ -2,13 +2,13 @@ import AppKit
 import Observation
 
 let home = FileManager.default.homeDirectoryForCurrentUser
-let locations: [(String,String,URL)] = [
-    ("主文件夹","house",home), ("桌面","desktopcomputer",home.appendingPathComponent("Desktop")),
-    ("下载","arrow.down.circle",home.appendingPathComponent("Downloads")),
-    ("文稿","doc.text",home.appendingPathComponent("Documents")),
-    ("图片","photo.on.rectangle",home.appendingPathComponent("Pictures")),
-    ("应用程序","square.grid.2x2",URL(fileURLWithPath: "/Applications"))
-]
+var locations: [(String,String,URL)] { [
+    (tr("Home"),"house",home), (tr("Desktop"),"desktopcomputer",home.appendingPathComponent("Desktop")),
+    (tr("Downloads"),"arrow.down.circle",home.appendingPathComponent("Downloads")),
+    (tr("Documents"),"doc.text",home.appendingPathComponent("Documents")),
+    (tr("Pictures"),"photo.on.rectangle",home.appendingPathComponent("Pictures")),
+    (tr("Applications"),"square.grid.2x2",URL(fileURLWithPath: "/Applications"))
+] }
 
 func title(_ url: URL) -> String {
     if url.path == "/" { return "Macintosh HD" }
@@ -127,10 +127,16 @@ func storage(_ bytes: Int64) -> String {
     }
     func terminal(_ url: URL) {
         guard let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier:"com.apple.Terminal") else {
-            message = "找不到系统终端。"; return
+            message = tr("Terminal could not be found."); return
         }
         NSWorkspace.shared.open([url],withApplicationAt:terminal,configuration:NSWorkspace.OpenConfiguration()) { _, error in
             if let error { DispatchQueue.main.async { self.message = error.localizedDescription } }
+        }
+    }
+    var language = AppLanguage.saved {
+        didSet {
+            prefs.set(language.rawValue,forKey:AppLanguage.preferenceKey)
+            Strings.use(language)
         }
     }
     var analyzing = false
@@ -214,7 +220,7 @@ func storage(_ bytes: Int64) -> String {
         guard let path = pane.selection.first, pane.selection.count == 1,
               let item = pane.listing.items.first(where: { $0.id == path }) else { return }
         if item.directory { pane.visit(item.url) }
-        else if !NSWorkspace.shared.open(item.url) { message = "未能打开“\(item.name)”。" }
+        else if !NSWorkspace.shared.open(item.url) { message = tr("Could not open “%@”.", item.name) }
     }
     func quickLook() { preview = preview == nil ? active.selected.first : nil }
     func reveal() {
@@ -252,8 +258,8 @@ func storage(_ bytes: Int64) -> String {
     func transfer(_ urls: [URL], into pane: Pane, move: Bool) {
         guard !urls.isEmpty else { return }
         let dest = pane.folder
-        let verb = move ? "移动" : "复制"
-        perform("正在\(verb) \(urls.count) 项…",into:pane) {
+        let status = move ? tr("Moving %@…", itemCount(urls.count)) : tr("Copying %@…", itemCount(urls.count))
+        perform(status,into:pane) {
             try Self.batch(urls) { try Files.transfer($0,to:dest,move:move) }
         }
     }
@@ -261,7 +267,7 @@ func storage(_ bytes: Int64) -> String {
         var done = [URL]()
         for url in urls {
             do { done.append(try action(url)) }
-            catch { throw FileProblem("已完成 \(done.count)/\(urls.count) 项，操作在“\(url.lastPathComponent)”处停止。\n\(error.localizedDescription)") }
+            catch { throw FileProblem(tr("Completed %@ of %@. Stopped at “%@”.\n%@", done.count, urls.count, url.lastPathComponent, error.localizedDescription)) }
         }
         return done
     }
@@ -269,12 +275,14 @@ func storage(_ bytes: Int64) -> String {
         let urls = active.selected
         guard !urls.isEmpty, job == nil else { return }
         let alert = NSAlert()
-        alert.messageText = "将\(urls.count == 1 ? "“\(urls[0].lastPathComponent)”" : "所选的 \(urls.count) 项")移到废纸篓？"
-        alert.informativeText = "可以从废纸篓中放回。"
-        alert.addButton(withTitle:"移到废纸篓").hasDestructiveAction = true
-        alert.addButton(withTitle:"取消").keyEquivalent = "\u{1b}"
+        alert.messageText = urls.count == 1
+            ? tr("Move “%@” to Trash?", urls[0].lastPathComponent)
+            : tr("Move %@ to Trash?", itemCount(urls.count))
+        alert.informativeText = tr("You can put these items back from the Trash.")
+        alert.addButton(withTitle:tr("Move to Trash")).hasDestructiveAction = true
+        alert.addButton(withTitle:tr("Cancel")).keyEquivalent = "\u{1b}"
         guard alert.runModal() == .alertFirstButtonReturn else { return }
-        perform("正在移到废纸篓…",into:active) {
+        perform(tr("Moving to Trash…"),into:active) {
             _ = try Self.batch(urls) { try FileManager.default.trashItem(at:$0,resultingItemURL:nil); return $0 }
             return []
         }
@@ -288,21 +296,21 @@ func storage(_ bytes: Int64) -> String {
         field.cell?.isScrollable = true
         alert.accessoryView = field; alert.window.initialFirstResponder = field
         alert.addButton(withTitle:button)
-        alert.addButton(withTitle:"取消").keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle:tr("Cancel")).keyEquivalent = "\u{1b}"
         return alert.runModal() == .alertFirstButtonReturn ? field.stringValue : nil
     }
     func create() {
         let folder = active.folder
-        guard let name = prompt("新建文件夹",value:"未命名文件夹",button:"创建") else { return }
-        perform("正在创建…",into:active) { [try Files.create(folder,name:name)] }
+        guard let name = prompt(tr("New Folder"),value:tr("Untitled Folder"),button:tr("Create")) else { return }
+        perform(tr("Creating…"),into:active) { [try Files.create(folder,name:name)] }
     }
     func rename() {
         guard active.selection.count == 1, let file = active.selected.first,
-              let name = prompt("重新命名",value:file.lastPathComponent,button:"确定") else { return }
-        perform("正在重新命名…",into:active) { [try Files.rename(file,name:name)] }
+              let name = prompt(tr("Rename"),value:file.lastPathComponent,button:tr("OK")) else { return }
+        perform(tr("Renaming…"),into:active) { [try Files.rename(file,name:name)] }
     }
     func go() {
-        guard let input = prompt("前往文件夹",value:active.folder.path,button:"前往") else { return }
+        guard let input = prompt(tr("Go to Folder"),value:active.folder.path,button:tr("Go")) else { return }
         let path = (input as NSString).expandingTildeInPath
         guard !path.isEmpty else { return }
         active.visit(URL(fileURLWithPath:path,isDirectory:true,relativeTo:active.folder).absoluteURL)

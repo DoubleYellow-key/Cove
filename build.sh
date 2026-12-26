@@ -8,6 +8,10 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$TEMP_BUILD/Cove.icons
 export CLANG_MODULE_CACHE_PATH="${TMPDIR:-/tmp}/Cove-Modules"
 swift Tools/Icon.swift "$TEMP_BUILD/Cove.iconset" "$APP/Contents/Resources/Cove.icns"
 cp "$TEMP_BUILD/Cove.iconset/icon_128x128@2x.png" "$APP/Contents/Resources/Mark.png"
+for lang in en zh-Hans; do
+    mkdir -p "$APP/Contents/Resources/$lang.lproj"
+    cp Resources/"$lang".lproj/*.strings "$APP/Contents/Resources/$lang.lproj/"
+done
 cp Info.plist "$APP/Contents/Info.plist"
 MACOSX_DEPLOYMENT_TARGET=14.0 rustc --edition 2021 --crate-type staticlib -C opt-level=3 -C panic=abort Engine/scan.rs -o "$TEMP_BUILD/libscan.a"
 swiftc -import-objc-header Engine/Scan.h "$TEMP_BUILD/libscan.a" -swift-version 5 -target "$(uname -m)-apple-macosx14.0" -parse-as-library -O -whole-module-optimization Sources/[A-Z]*.swift -o "$APP/Contents/MacOS/Cove"
@@ -19,7 +23,8 @@ if [[ -d Cove.app ]]; then
     COPYFILE_DISABLE=1 ditto --norsrc --noextattr "$APP" "$STAGE/Cove.app"
     codesign --verify --deep --strict "$STAGE/Cove.app"
     mv "$STAGE/Cove.app/Contents/MacOS/Cove" Cove.app/Contents/MacOS/Cove
-    for resource in Info.plist Resources/Cove.icns Resources/Mark.png _CodeSignature/CodeResources; do
+    mkdir -p Cove.app/Contents/Resources/{en,zh-Hans}.lproj
+    for resource in Info.plist Resources/Cove.icns Resources/Mark.png Resources/{en,zh-Hans}.lproj/{Localizable,InfoPlist}.strings _CodeSignature/CodeResources; do
         mv "$STAGE/Cove.app/Contents/$resource" "Cove.app/Contents/$resource"
     done
     touch Cove.app

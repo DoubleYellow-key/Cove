@@ -24,8 +24,12 @@ import Foundation
         try test("递归匹配",Query(folder:base,text:"MAIN",deep:true).read().items.count == 1)
         let copy = try Files.transfer(src,to:b,move:false)
         try test("文件复制",Data(contentsOf:copy) == data)
+        Strings.use(.chinese)
         let dup = try Files.transfer(src,to:b,move:false)
         try test("同名保留",dup.lastPathComponent == "main 副本.swift")
+        Strings.use(.english)
+        let englishCopy = try Files.transfer(src,to:b,move:false)
+        try test("English copy suffix",englishCopy.lastPathComponent == "main copy.swift")
         reject("拒绝同名移动") { _ = try Files.transfer(src,to:b,move:true) }
         try test("源文件保留",Data(contentsOf:src) == data)
         let renamed = try Files.rename(src,name:"cove.swift")

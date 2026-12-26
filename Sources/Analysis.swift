@@ -13,7 +13,7 @@ func scanRoot(_ url:URL) -> URL {
 }
 
 enum SpaceTab: String, CaseIterable {
-    case overview = "空间分布", large = "大文件", duplicates = "重复文件", cache = "开发缓存"
+    case overview = "Overview", large = "Large Files", duplicates = "Duplicates", cache = "Dev Caches"
     var icon: String {
         switch self {
         case .overview: return "rectangle.3.group"
@@ -133,7 +133,7 @@ final class ScanBuffer {
             }
         }
         try Task.checkCancellation()
-        guard status == 0 else { throw FileProblem("无法扫描此文件夹，请确认目录仍然存在且允许读取。") }
+        guard status == 0 else { throw FileProblem(tr("Can’t scan this folder. Check that it still exists and that you have permission to read it.")) }
         report.volume = VolumeSpace(root)
         report.minimum = minimum
         report.finish()
@@ -151,7 +151,7 @@ struct TrashPlan {
             let path = row.url.pathComponents
             guard path.count > base.count, path.starts(with:base),
                   [3,4,5].contains(row.kind), row.valid else {
-                throw FileProblem("“\(row.name)”已更改或不可用，已停止操作。请重新扫描。")
+                throw FileProblem(tr("“%@” changed or is unavailable. The operation stopped. Please scan again.", row.name))
             }
         }
         let retain = Dictionary(uniqueKeysWithValues:keepers.map { ($0.group,$0) })
@@ -159,7 +159,7 @@ struct TrashPlan {
         for item in items {
             if item.kind == 4 {
                 guard let original = retain[item.group], !chosen.contains(original.id) else {
-                    throw FileProblem("每组重复文件至少应保留一份。")
+                    throw FileProblem(tr("Keep at least one file in each group."))
                 }
                 try check(original)
             }
@@ -225,7 +225,7 @@ struct TrashPlan {
     func pick() {
         let panel = NSOpenPanel()
         panel.canChooseFiles = false; panel.canChooseDirectories = true
-        panel.directoryURL = folder; panel.prompt = "扫描此目录"
+        panel.directoryURL = folder; panel.prompt = tr("Scan This Folder")
         if panel.runModal() == .OK, let url = panel.url { navigate(to:url) }
     }
     func reveal(_ item:DiskItem) { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
@@ -251,7 +251,7 @@ struct TrashPlan {
                     moved += 1
                 }
             } catch { failure = error.localizedDescription }
-            let summary = "已将 \(moved) / \(plan.items.count) 项移到废纸篓。" + (failure ?? "")
+            let summary = tr("Moved %@ of %@ to Trash.", moved, plan.items.count) + (failure.map { "\n" + $0 } ?? "")
             await MainActor.run {
                 self.cleaning = false
                 self.begin(duplicates:compare)

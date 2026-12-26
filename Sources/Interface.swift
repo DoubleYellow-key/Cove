@@ -66,7 +66,7 @@ struct Sidebar: View {
             Spacer()
             if let action {
                 Button(action:action) { Image(systemName:"plus").font(.system(size:12,weight:.medium)).frame(width:20,height:20) }
-                    .buttonStyle(.plain).foregroundStyle(.secondary).help(label == "标签页" ? "新建标签页 ⌘T" : "收藏当前文件夹")
+                    .buttonStyle(.plain).foregroundStyle(.secondary).help(label == tr("Tabs") ? tr("New Tab ⌘T") : tr("Add Current Folder to Favorites"))
             }
         }.padding(.horizontal,10).frame(height:23).padding(.top,15).padding(.bottom,2)
     }
@@ -74,8 +74,8 @@ struct Sidebar: View {
         SideRow(name:name,icon:icon,selected:model.active.folder.path == url.path,close:pin ? {model.pin(url)} : nil) { model.active.visit(url) }
         .help(url.path)
         .contextMenu {
-            Button("在新标签页打开") { model.add(url) }
-            Button(model.favorites.contains(where:{$0.path == url.path}) ? "取消收藏" : "收藏") { model.pin(url) }
+            Button(tr("Open in New Tab")) { model.add(url) }
+            Button(model.favorites.contains(where:{$0.path == url.path}) ? tr("Remove from Favorites") : tr("Add to Favorites")) { model.pin(url) }
         }
     }
     var body: some View {
@@ -86,40 +86,40 @@ struct Sidebar: View {
                 }
                 Text("Cove").font(.system(size:23,weight:.bold,design:.monospaced)).tracking(-0.7)
                 Spacer()
-                Tool("sidebar.left","隐藏侧边栏 ⌃⌘S") { model.sidebar = false }
+                Tool("sidebar.left",tr("Hide Sidebar ⌃⌘S")) { model.sidebar = false }
             }.padding(.horizontal,16).padding(.top,39)
             ScrollView {
                 VStack(spacing:2) {
-                    section("标签页") { model.add() }
+                    section(tr("Tabs")) { model.add() }
                     ForEach(model.tabs) { p in
                         SideRow(name:title(p.folder),icon:p === model.active ? "folder.fill" : p === model.other ? "rectangle.split.2x1" : "folder",
                                 selected:p === model.active,tab:true,close:model.tabs.count > 1 ? { model.close(p) } : nil) { model.focus(p) }
                             .help(p.folder.path)
                     }
-                    section("常用位置")
+                    section(tr("Places"))
                     ForEach(locations.indices,id:\.self) { i in
                         pathRow(locations[i].2,locations[i].0,locations[i].1)
                     }
-                    section("收藏") {
+                    section(tr("Favorites")) {
                         if !model.favorites.contains(where:{$0.path == model.active.folder.path}) { model.pin(model.active.folder) }
                     }
                     if model.favorites.isEmpty {
-                        Text("点 + 收藏当前文件夹").font(.system(size:12)).foregroundStyle(.secondary).frame(maxWidth:.infinity,alignment:.leading).padding(.leading,11)
+                        Text(tr("Click + to add this folder")).font(.system(size:12)).foregroundStyle(.secondary).frame(maxWidth:.infinity,alignment:.leading).padding(.leading,11)
                     }
                     ForEach(model.favorites,id:\.path) { pathRow($0,title($0),"star",pin:true) }
-                    section("设备")
+                    section(tr("Devices"))
                     ForEach(model.drives,id:\.path) { url in
                         pathRow(url,title(url),url.path == "/" ? "internaldrive" : "externaldrive")
                     }
                 }.padding(.horizontal,11).padding(.bottom,14)
             }
-            SideRow(name:"空间分析",icon:"chart.pie.fill",selected:model.analyzing) { model.analyzing = true }
-                .padding(.horizontal,11).padding(.vertical,5).help("分析当前文件夹 ⇧⌘D").disabled(model.job != nil)
+            SideRow(name:tr("Disk Usage"),icon:"chart.pie.fill",selected:model.analyzing) { model.analyzing = true }
+                .padding(.horizontal,11).padding(.vertical,5).help(tr("Analyze Folder ⇧⌘D")).disabled(model.job != nil)
             if let total = model.active.total, let free = model.active.free, total > 0 {
                 VStack(alignment:.leading,spacing:9) {
                     HStack {
                         Image(systemName:"internaldrive").foregroundStyle(accent)
-                        Text("磁盘空间").fontWeight(.medium)
+                        Text(tr("Storage")).fontWeight(.medium)
                         Spacer()
                         Text("\(Int(100 * Double(total-free)/Double(total)))%").foregroundStyle(.secondary)
                     }.font(.system(size:12))
@@ -128,7 +128,7 @@ struct Sidebar: View {
                             Capsule().fill(accent).frame(width:geo.size.width * max(0,min(1,Double(total-free)/Double(total))))
                         }
                     }.frame(height:5)
-                    Text("\(storage(free)) 可用，共 \(storage(total))").foregroundStyle(.secondary).font(.system(size:11)).lineLimit(1)
+                    Text(tr("%@ free of %@", storage(free), storage(total))).foregroundStyle(.secondary).font(.system(size:11)).lineLimit(1).minimumScaleFactor(0.75)
                 }.padding(.horizontal,21).padding(.vertical,18).overlay(alignment:.top) { line.frame(height:1) }
             }
         }.frame(width:211).background(rail)
@@ -149,10 +149,10 @@ struct TopBar: View {
     }
     var body: some View {
         HStack(spacing:4) {
-            if !model.sidebar { Tool("sidebar.left","显示侧边栏") { model.sidebar = true }.padding(.leading,76) }
-            Tool("chevron.left","后退 ⌘[") { p.previous() }.disabled(p.back.isEmpty)
-            Tool("chevron.right","前进 ⌘]") { p.next() }.disabled(p.forward.isEmpty)
-            Tool("arrow.up","上一级 ⌘↑") { p.visit(p.folder.deletingLastPathComponent()) }.disabled(p.folder.path == "/")
+            if !model.sidebar { Tool("sidebar.left",tr("Show Sidebar")) { model.sidebar = true }.padding(.leading,76) }
+            Tool("chevron.left",tr("Back ⌘[")) { p.previous() }.disabled(p.back.isEmpty)
+            Tool("chevron.right",tr("Forward ⌘]")) { p.next() }.disabled(p.forward.isEmpty)
+            Tool("arrow.up",tr("Enclosing Folder ⌘↑")) { p.visit(p.folder.deletingLastPathComponent()) }.disabled(p.folder.path == "/")
             line.frame(width:1,height:16).padding(.horizontal,6)
             HStack(spacing:7) {
                 ForEach(crumbs,id:\.path) { url in
@@ -172,7 +172,7 @@ struct TopBar: View {
             Spacer(minLength:4)
             HStack(spacing:6) {
                 Image(systemName:"magnifyingglass").foregroundStyle(.secondary)
-                TextField("搜索文件",text:Binding(get:{p.query.text},set:{ p.query.text = $0; p.load(debounce:true) }))
+                TextField(tr("Search files"),text:Binding(get:{p.query.text},set:{ p.query.text = $0; p.load(debounce:true) }))
                     .textFieldStyle(.plain).focused($search)
                     .onExitCommand { p.query.text = ""; p.load(); search = false }
                 if !p.query.text.isEmpty {
@@ -184,19 +184,27 @@ struct TopBar: View {
                 .background(.primary.opacity(0.045),in:RoundedRectangle(cornerRadius:9))
                 .overlay { RoundedRectangle(cornerRadius:9).stroke(search ? accent : line,lineWidth:1) }
                 .padding(.trailing,8)
-            Tool("terminal","在终端中打开 ⌃⌘T") { model.terminal(p.folder) }
-            Tool("rectangle.split.2x1","切换双栏 ⌘\\",on:model.right != nil) { model.split() }
+            Tool("terminal",tr("Open in Terminal ⌃⌘T")) { model.terminal(p.folder) }
+            Tool("rectangle.split.2x1",tr("Toggle Split View ⌘\\"),on:model.right != nil) { model.split() }
             Menu {
-                Button("空间分析…") { model.analyzing = true }.disabled(model.job != nil)
-                Button("新建标签页") { model.add() }
-                Button(model.light ? "切换深色外观" : "切换浅色外观") { model.light.toggle() }
-                Button("前往文件夹…") { model.go() }
-                Button("在访达中显示") { model.reveal() }
+                Menu("Language / 语言") {
+                    Picker("Language / 语言", selection: Bindable(model).language) {
+                        Text(tr("System Default")).tag(AppLanguage.system)
+                        Text(verbatim:"简体中文").tag(AppLanguage.chinese)
+                        Text(verbatim:"English").tag(AppLanguage.english)
+                    }.labelsHidden().pickerStyle(.inline)
+                }.disabled(model.job != nil)
                 Divider()
-                Button(p.query.hidden ? "隐藏不可见文件" : "显示隐藏文件") { model.hidden() }
-                Button("刷新") { p.load() }
+                Button(tr("Disk Usage…")) { model.analyzing = true }.disabled(model.job != nil)
+                Button(tr("New Tab")) { model.add() }
+                Button(model.light ? tr("Use Dark Appearance") : tr("Use Light Appearance")) { model.light.toggle() }
+                Button(tr("Go to Folder…")) { model.go() }
+                Button(tr("Show in Finder")) { model.reveal() }
+                Divider()
+                Button(p.query.hidden ? tr("Hide Hidden Files") : tr("Show Hidden Files")) { model.hidden() }
+                Button(tr("Refresh")) { p.load() }
             } label: { Image(systemName:"ellipsis.circle").font(.system(size:16)).frame(width:29,height:28) }
-            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("更多操作")
+            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help(tr("More Actions"))
         }.padding(.horizontal,18).frame(height:62).background(WindowDrag()).overlay(alignment:.bottom) { line.frame(height:1) }
         .onChange(of:model.searchFocus) { search = true }
     }
@@ -224,7 +232,7 @@ struct PaneView: View {
     func header(_ order:Sort) -> some View {
         Button { sort(order) } label: {
             HStack(spacing:5) {
-                Text(order.rawValue)
+                Text(tr(order.rawValue))
                 if order == p.query.order {
                     Image(systemName:(p.query.reverse != (order == .size || order == .date)) ? "chevron.down" : "chevron.up").font(.system(size:9,weight:.bold))
                 }
@@ -236,23 +244,23 @@ struct PaneView: View {
             if model.right != nil { Circle().fill(active ? accent : Color.secondary.opacity(0.25)).frame(width:7,height:7).padding(.trailing,3) }
             Text(title(p.folder)).font(.system(size:model.right == nil ? 25 : 20,weight:.semibold,design:.monospaced)).lineLimit(1).truncationMode(.middle).help(p.folder.path)
             let pinned = model.favorites.contains { $0.path == p.folder.path }
-            Tool(pinned ? "star.fill" : "star",pinned ? "取消收藏" : "收藏文件夹") { model.pin(p.folder) }
+            Tool(pinned ? "star.fill" : "star",pinned ? tr("Remove from Favorites") : tr("Add Folder to Favorites")) { model.pin(p.folder) }
             Spacer(minLength:0)
-            Tool("folder.badge.plus","新建文件夹 ⇧⌘N") { activate(); model.create() }
+            Tool("folder.badge.plus",tr("New Folder ⇧⌘N")) { activate(); model.create() }
             Menu {
                 ForEach(Sort.allCases,id:\.self) { mode in
                     Button { sort(mode) } label: {
-                        if mode == p.query.order { Label(mode.rawValue,systemImage:"checkmark") }
-                        else { Text(mode.rawValue) }
+                        if mode == p.query.order { Label(tr(mode.rawValue),systemImage:"checkmark") }
+                        else { Text(tr(mode.rawValue)) }
                     }
                 }
                 Divider()
-                Button("反向排序") { sort(p.query.order) }
+                Button(tr("Reverse Order")) { sort(p.query.order) }
             } label: { Image(systemName:"arrow.up.arrow.down").font(.system(size:14,weight:.medium)).frame(width:27,height:28) }
-                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("排序")
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help(tr("Sort"))
             HStack(spacing:2) {
-                Tool("list.bullet","列表 ⌘2",on:!p.grid) { activate(); p.grid = false; model.save() }
-                Tool("square.grid.2x2","图标 ⌘1",on:p.grid) { activate(); p.grid = true; model.save() }
+                Tool("list.bullet",tr("List ⌘2"),on:!p.grid) { activate(); p.grid = false; model.save() }
+                Tool("square.grid.2x2",tr("Icons ⌘1"),on:p.grid) { activate(); p.grid = true; model.save() }
             }.padding(2).background(.primary.opacity(0.045),in:RoundedRectangle(cornerRadius:9)).padding(.leading,5)
         }.padding(.horizontal,21).frame(height:68).contentShape(Rectangle()).onTapGesture { activate() }
     }
@@ -261,10 +269,10 @@ struct PaneView: View {
             heading
             if !p.query.text.isEmpty {
                 HStack {
-                    Text("搜索范围").foregroundStyle(.secondary)
+                    Text(tr("Scope")).foregroundStyle(.secondary)
                     Picker("",selection:Binding(get:{p.query.deep},set:{p.query.deep = $0; p.load()})) {
-                        Text("当前文件夹").tag(false)
-                        Text("含子文件夹").tag(true)
+                        Text(tr("This Folder")).tag(false)
+                        Text(tr("Include Subfolders")).tag(true)
                     }.labelsHidden().pickerStyle(.segmented).fixedSize()
                     if p.loading { ProgressView().controlSize(.small) }
                     Spacer()
@@ -291,14 +299,14 @@ struct PaneView: View {
                             else if let error = p.error {
                                 VStack(spacing:12) {
                                     Image(systemName:"folder.badge.questionmark").font(.system(size:38)).foregroundStyle(accent)
-                                    Text("无法打开文件夹").font(.headline)
+                                    Text(tr("Can’t Open Folder")).font(.headline)
                                     Text(error).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                                    Button("重新加载") { p.load() }
+                                    Button(tr("Reload")) { p.load() }
                                 }.padding(30)
                             } else {
                                 VStack(spacing:12) {
                                     Image(systemName:p.query.text.isEmpty ? "folder" : "magnifyingglass").font(.system(size:40,weight:.light)).foregroundStyle(accent)
-                                    Text(p.query.text.isEmpty ? "空文件夹" : "没有匹配的文件").foregroundStyle(.secondary)
+                                    Text(p.query.text.isEmpty ? tr("Empty Folder") : tr("No matching files")).foregroundStyle(.secondary)
                                 }.allowsHitTesting(false)
                             }
                         }
@@ -307,19 +315,19 @@ struct PaneView: View {
             }
             HStack(spacing:9) {
                 if p.loading { ProgressView().controlSize(.mini) }
-                Text(p.selection.isEmpty ? "\(p.listing.items.count) 个项目" : "选中 \(p.selection.count) / \(p.listing.items.count) 项")
-                if p.listing.limited { Text("仅显示前 10,000 项") }
-                if p.listing.skipped > 0 { Text("已跳过 \(p.listing.skipped) 处") }
+                Text(p.selection.isEmpty ? itemCount(p.listing.items.count) : tr("%@ of %@ selected", p.selection.count, p.listing.items.count))
+                if p.listing.limited { Text(tr("First 10,000 results")) }
+                if p.listing.skipped > 0 { Text(tr("Skipped %@", p.listing.skipped)) }
                 if let job = model.job, active { ProgressView().controlSize(.mini); Text(job) }
                 Spacer()
                 if !p.selection.isEmpty {
-                    Tool("eye","快速查看（空格）") { activate(); model.quickLook() }
+                    Tool("eye",tr("Quick Look (Space)")) { activate(); model.quickLook() }
                     if let dest = (p === model.left ? model.right : model.left) {
-                        Tool(p === model.left ? "arrow.right.to.line" : "arrow.left.to.line","复制到另一栏") { model.transfer(p.selected,into:dest,move:false) }
+                        Tool(p === model.left ? "arrow.right.to.line" : "arrow.left.to.line",tr("Copy to Other Pane")) { model.transfer(p.selected,into:dest,move:false) }
                     }
                 }
-                Tool(p.query.hidden ? "eye.fill" : "eye.slash","切换隐藏文件 ⇧⌘.",on:p.query.hidden) { activate(); model.hidden() }
-                Tool("arrow.clockwise","刷新 ⌘R") { p.load() }
+                Tool(p.query.hidden ? "eye.fill" : "eye.slash",tr("Toggle Hidden Files ⇧⌘."),on:p.query.hidden) { activate(); model.hidden() }
+                Tool("arrow.clockwise",tr("Refresh ⌘R")) { p.load() }
             }.font(.system(size:11.5)).foregroundStyle(.secondary).lineLimit(1).padding(.horizontal,17).frame(height:38)
                 .overlay(alignment:.top) { line.frame(height:1) }
         }.frame(minWidth:330,maxWidth:.infinity)
@@ -352,7 +360,7 @@ struct MainView: View {
         }
         .quickLookPreview($model.preview)
         .alert("Cove",isPresented:Binding(get:{model.message != nil},set:{if !$0 {model.message = nil}})) {
-            Button("好",role:.cancel) { model.message = nil }
+            Button(tr("OK"),role:.cancel) { model.message = nil }
         } message: { Text(model.message ?? "") }
         .onAppear { model.left.load(); model.right?.load(); model.installKeys() }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for:NSWorkspace.didMountNotification)) { _ in model.volumes() }

@@ -47,7 +47,7 @@ private struct SpaceMap:View {
         else { model.reveal(item) }
     }
     func tile(_ block:Block) -> some View {
-        let name = block.item?.name ?? "其他项目"
+        let name = block.item?.name ?? tr("Other Items")
         let rect = block.rect
         return Button {
             if let item = block.item { open(item) }
@@ -80,7 +80,7 @@ private struct SpaceMap:View {
                     ForEach(mapBlocks(report,geo.size)) { b in
                         if b.rect.width>4 && b.rect.height>4 { tile(b) }
                     }
-                } else { Text("暂无可显示的占用").foregroundStyle(.secondary).frame(maxWidth:.infinity,maxHeight:.infinity) }
+                } else { Text(tr("No disk usage to display")).foregroundStyle(.secondary).frame(maxWidth:.infinity,maxHeight:.infinity) }
             }
             ScrollView {
                 LazyVStack(spacing:2) {
@@ -118,7 +118,7 @@ private struct SpaceRow:View {
                 Image(systemName:"lock").frame(width:18).foregroundStyle(.secondary)
             } else {
                 Toggle("",isOn:Binding(get:{picked},set:{_ in model.choose(item)})).labelsHidden().toggleStyle(.checkbox)
-                    .frame(width:18).accessibilityLabel("选择 "+item.name)
+                    .frame(width:18).accessibilityLabel(tr("Select %@", item.name))
             }
             Image(systemName:item.directory ? "folder.fill" : "doc").foregroundStyle(item.directory ? accent : Color.secondary)
                 .frame(width:20)
@@ -128,14 +128,14 @@ private struct SpaceRow:View {
                     .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
             }
             Spacer()
-            if knownDuplicate { Text("在重复文件中处理").font(.caption).foregroundStyle(.secondary) }
-            if item.kind==6 { Text("仅查看").foregroundStyle(.secondary).font(.caption) }
+            if knownDuplicate { Text(tr("Review in Duplicates")).font(.caption).foregroundStyle(.secondary) }
+            if item.kind==6 { Text(tr("View only")).foregroundStyle(.secondary).font(.caption) }
             if item.kind==4 {
-                if kept { Label("保留",systemImage:"checkmark.shield").foregroundStyle(accent).font(.caption) }
-                else { Button("保留这份") { model.retain(item) }.controlSize(.small) }
+                if kept { Label(tr("Keep"),systemImage:"checkmark.shield").foregroundStyle(accent).font(.caption) }
+                else { Button(tr("Keep This One")) { model.retain(item) }.controlSize(.small) }
             }
             Text(item.bytes).font(.system(size:12,weight:.medium,design:.monospaced)).frame(width:96,alignment:.trailing)
-            Tool("magnifyingglass","在访达中显示") { model.reveal(item) }
+            Tool("magnifyingglass",tr("Show in Finder")) { model.reveal(item) }
         }.padding(.horizontal,9).frame(height:53)
         .background(picked ? accent.opacity(0.11) : Color.clear,in:RoundedRectangle(cornerRadius:7))
         .help(item.id)
@@ -151,23 +151,23 @@ struct SpaceView:View {
     var toolbar:some View {
         HStack(spacing:10) {
             Image(systemName:"chart.pie.fill").font(.system(size:20)).foregroundStyle(accent)
-            Text("空间分析").font(.system(size:18,weight:.semibold))
+            Text(tr("Disk Usage")).font(.system(size:18,weight:.semibold))
             line.frame(width:1,height:18).padding(.horizontal,4)
             if !model.history.isEmpty {
-                Tool("chevron.left","上一级分析结果") {
+                Tool("chevron.left",tr("Back to Previous Folder")) {
                     if let url=model.history.popLast() { model.navigate(to:url,record:false) }
                 }
             }
             Text(model.folder.path).lineLimit(1).truncationMode(.middle).font(.system(size:12,design:.monospaced)).foregroundStyle(.secondary).help(model.folder.path)
             Spacer()
-            Button("选择目录…") { model.pick() }
-            Tool("arrow.clockwise","重新扫描") { model.begin(duplicates:model.tab == .duplicates && model.report?.minimum != 0) }.disabled(model.working)
-            Button("完成") { dismiss() }.keyboardShortcut(.cancelAction)
+            Button(tr("Choose Folder…")) { model.pick() }
+            Tool("arrow.clockwise",tr("Rescan")) { model.begin(duplicates:model.tab == .duplicates && model.report?.minimum != 0) }.disabled(model.working)
+            Button(tr("Done")) { dismiss() }.keyboardShortcut(.cancelAction)
         }.padding(.horizontal,22).frame(height:61)
     }
     func metric(_ title:String,_ value:String) -> some View {
         VStack(alignment:.leading,spacing:5) {
-            Text(title).foregroundStyle(.secondary).font(.system(size:12))
+            Text(title).foregroundStyle(.secondary).font(.system(size:12)).lineLimit(1).minimumScaleFactor(0.75)
             Text(value).font(.system(size:21,weight:.semibold,design:.monospaced)).lineLimit(1).minimumScaleFactor(0.65)
         }.frame(maxWidth:.infinity,alignment:.leading)
     }
@@ -175,21 +175,21 @@ struct SpaceView:View {
         VStack(spacing:18) {
             HStack(spacing:14) {
                 if let volume = report.volume {
-                    metric("整盘已用",spaceSize(volume.used))
-                        .help("容量 "+spaceSize(volume.capacity)+"，可用 "+spaceSize(volume.available))
+                    metric(tr("Volume Used"),spaceSize(volume.used))
+                        .help(tr("Capacity %@, available %@", spaceSize(volume.capacity), spaceSize(volume.available)))
                 }
-                metric("扫描文件占用估算",spaceSize(report.info.bytes))
-                metric("文件数量",report.info.count.formatted())
-                metric("重复副本占用估算",report.minimum==0 ? "未比对" : spaceSize(report.extra(keeping:model.keep)))
-                metric("开发缓存与依赖",spaceSize(report.cacheBytes))
+                metric(tr("Scanned (est.)"),spaceSize(report.info.bytes))
+                metric(tr("Files"),report.info.count.formatted())
+                metric(tr("Extra Copies (est.)"),report.minimum==0 ? tr("Not checked") : spaceSize(report.extra(keeping:model.keep)))
+                metric(tr("Caches & Dependencies"),spaceSize(report.cacheBytes))
             }
             HStack(spacing:5) {
                 ForEach(SpaceTab.allCases,id:\.self) { tab in
                     Button {
                         model.tab = tab; model.selected.removeAll()
                     } label: {
-                        Label(tab.rawValue,systemImage:tab.icon).font(.system(size:13,weight:.medium))
-                            .padding(.horizontal,12).frame(height:32)
+                        Label(tr(tab.rawValue),systemImage:tab.icon).font(.system(size:13,weight:.medium))
+                            .padding(.horizontal,9).frame(height:32)
                             .foregroundStyle(model.tab==tab ? accent : Color.secondary)
                             .background(model.tab==tab ? accent.opacity(0.12) : .clear,in:RoundedRectangle(cornerRadius:8))
                             .contentShape(Rectangle())
@@ -197,18 +197,18 @@ struct SpaceView:View {
                 }
                 Spacer()
                 if model.tab == .large {
-                    Picker("至少",selection:Binding(get:{model.threshold},set:{model.threshold=$0;model.selected.removeAll()})) {
+                    Picker(tr("Minimum"),selection:Binding(get:{model.threshold},set:{model.threshold=$0;model.selected.removeAll()})) {
                         ForEach([1,10,100,500,1000].map { UInt64($0)*1_000_000 },id:\.self) { Text(spaceSize($0)).tag($0) }
                     }.fixedSize()
                 } else if model.tab == .duplicates {
-                    Picker("至少",selection:Binding(get:{model.minimum},set:{model.minimum=$0;model.selected.removeAll()})) {
+                    Picker(tr("Minimum"),selection:Binding(get:{model.minimum},set:{model.minimum=$0;model.selected.removeAll()})) {
                         Text("1 B").tag(UInt64(1))
                         ForEach([1,10,100].map { UInt64($0)*1_000_000 },id:\.self) { Text(spaceSize($0)).tag($0) }
                     }.fixedSize()
-                    if report.minimum == model.minimum { Button("重新比对") { model.begin(duplicates:true) } }
+                    if report.minimum == model.minimum { Button(tr("Compare Again")) { model.begin(duplicates:true) } }
                 } else if model.tab == .overview {
                     if let volume = report.volume {
-                        Text("整盘容量 "+spaceSize(volume.capacity)+"  ·  可用 "+spaceSize(volume.available))
+                        Text(tr("Capacity %@  ·  Available %@", spaceSize(volume.capacity), spaceSize(volume.available)))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -225,7 +225,7 @@ struct SpaceView:View {
     @ViewBuilder func content(_ report:Report) -> some View {
         switch model.tab {
         case .overview:
-            if report.entries.isEmpty { placeholder("folder","没有可显示的项目","文件夹为空，或其中的项目无法读取。") }
+            if report.entries.isEmpty { placeholder("folder",tr("No Items"),tr("This folder is empty or its contents are unreadable.")) }
             else { SpaceMap(model:model,report:report).id(model.folder) }
         case .large:
             rows(Array(report.large.prefix { $0.size>=model.threshold }),report)
@@ -233,15 +233,15 @@ struct SpaceView:View {
         case .duplicates:
             if report.minimum != model.minimum {
                 VStack(spacing:18) {
-                    placeholder("square.on.square","查找内容完全相同的文件","会读取所选范围内的文件内容。较大的目录可能需要一些时间，云端文件可能被下载。")
-                    Button("查找重复文件") { model.begin(duplicates:true) }.buttonStyle(.borderedProminent).controlSize(.large)
+                    placeholder("square.on.square",tr("Find Identical Files"),tr("Cove will read file contents. This can take time and may download files stored in the cloud."))
+                    Button(tr("Find Duplicates")) { model.begin(duplicates:true) }.buttonStyle(.borderedProminent).controlSize(.large)
                 }
             } else { rows(report.duplicates,report) }
         }
     }
     @ViewBuilder func rows(_ items:[DiskItem],_ report:Report) -> some View {
         if items.isEmpty {
-            placeholder("checkmark.circle","未找到符合条件的项目",model.tab == .cache ? "已检查此目录下常见的构建缓存与依赖目录。" : "可以调整最小文件大小或选择其他目录。")
+            placeholder("checkmark.circle",tr("No Matching Items"),model.tab == .cache ? tr("No recognized build caches or dependencies were found in this folder.") : tr("Try a smaller minimum size or choose another folder."))
         } else {
             ScrollView {
                 LazyVStack(spacing:2) {
@@ -249,9 +249,9 @@ struct SpaceView:View {
                         let item=items[i]
                         if item.kind == 4 && (i==0 || items[i-1].group != item.group) {
                             HStack {
-                                Text("第 \(item.group) 组  ·  \(report.groups[item.group]?.count ?? 0) 份")
+                                Text(tr("Group %@  ·  %@ copies", item.group, report.groups[item.group]?.count ?? 0))
                                 Spacer()
-                                Text("内容一致").foregroundStyle(.secondary)
+                                Text(tr("Identical contents")).foregroundStyle(.secondary)
                             }.font(.caption).padding(8).background(.primary.opacity(0.05),in:RoundedRectangle(cornerRadius:6))
                         }
                         SpaceRow(model:model,item:item,knownDuplicate:item.kind==3 && report.duplicatePaths.contains(item.id))
@@ -262,38 +262,38 @@ struct SpaceView:View {
     }
     var hint:String {
         switch model.tab {
-        case .overview: return "按已分配的磁盘块估算。APFS 共享块、快照和无法读取的文件会造成差异。"
-        case .large: return "按磁盘占用筛选和排序，稀疏文件仅计已分配空间。"
-        case .cache: return "缓存重建需要时间。依赖及未完整读取的目录仅供查看。"
-        case .duplicates: return "按文件内容长度筛选，逐字节比对。列表显示磁盘占用估算，每组保留一份。"
+        case .overview: return tr("Estimates use allocated blocks. Shared APFS blocks, snapshots and unreadable files can affect the totals.")
+        case .large: return tr("Filtered and sorted by disk usage. Only allocated blocks count for sparse files.")
+        case .cache: return tr("Rebuilding caches takes time. Dependencies and partially scanned folders are view only.")
+        case .duplicates: return tr("Filtered by file length and compared byte by byte. Sizes show estimated disk usage. Keep one copy per group.")
         }
     }
     var footer:some View {
         HStack(spacing:12) {
             if model.selected.isEmpty { Text(hint).font(.system(size:12)).foregroundStyle(.secondary) }
             else {
-                Text("已选 \(model.selected.count) 项  ·  \(spaceSize(model.sum))").fontWeight(.medium)
-                Button("清空选择") { model.selected.removeAll() }.buttonStyle(.plain).foregroundStyle(.secondary)
+                Text(tr("%@ selected  ·  %@", model.selected.count, spaceSize(model.sum))).fontWeight(.medium)
+                Button(tr("Clear Selection")) { model.selected.removeAll() }.buttonStyle(.plain).foregroundStyle(.secondary)
             }
             Spacer()
             if let count = model.report?.info.skipped, count>0 {
-                Text("跳过 \(count) 项").foregroundStyle(.orange).help("无法读取、文件已变化或位于其他挂载卷")
+                Text(tr("%@ skipped", count)).foregroundStyle(.orange).help(tr("Unreadable, changed or on another volume"))
             }
             if model.tab != .overview {
-                Button("检查并清理…") { model.review = true }.disabled(model.selected.isEmpty)
+                Button(tr("Review Selection…")) { model.review = true }.disabled(model.selected.isEmpty)
             }
         }.padding(.horizontal,24).frame(height:54).background(rail)
     }
     var review:some View {
         VStack(alignment:.leading,spacing:16) {
-            Text("将所选的 \(model.selected.count) 项移到废纸篓？").font(.title3.bold())
-            Text("估算占用 \(spaceSize(model.sum))。移入废纸篓不会立即释放空间。").foregroundStyle(.secondary)
+            Text(tr("Move %@ to Trash?", itemCount(model.selected.count))).font(.title3.bold())
+            Text(tr("Estimated usage: %@. Moving files to Trash won’t free space immediately.", spaceSize(model.sum))).foregroundStyle(.secondary)
             ScrollView {
                 LazyVStack(alignment:.leading,spacing:10) {
                     ForEach(model.selected.values.sorted { $0.id < $1.id }) { item in
                         Text(item.id).font(.system(size:12,design:.monospaced)).textSelection(.enabled)
                         if let keep = model.keep[item.group] {
-                            Text("保留  "+keep.id).font(.caption).foregroundStyle(accent)
+                            Text(tr("Keeping  %@", keep.id)).font(.caption).foregroundStyle(accent)
                         }
                         Divider()
                     }
@@ -301,8 +301,8 @@ struct SpaceView:View {
             }.frame(height:225)
             HStack {
                 Spacer()
-                Button("取消") { model.review = false }.keyboardShortcut(.cancelAction)
-                Button("移到废纸篓",role:.destructive) { model.trash() }
+                Button(tr("Cancel")) { model.review = false }.keyboardShortcut(.cancelAction)
+                Button(tr("Move to Trash"),role:.destructive) { model.trash() }
             }
         }.padding(24).frame(width:570)
     }
@@ -314,10 +314,10 @@ struct SpaceView:View {
             if model.cleaning || model.working {
                 VStack(spacing:16) {
                     ProgressView()
-                    Text(model.cleaning ? "正在检查并移到废纸篓…" : model.progress.verifying ? "正在逐字节比对…" : "正在估算文件占用…")
+                    Text(model.cleaning ? tr("Checking items and moving them to Trash…") : model.progress.verifying ? tr("Comparing file contents…") : tr("Estimating disk usage…"))
                     if !model.cleaning {
-                        Text("\(model.progress.count.formatted()) 个文件  ·  \(spaceSize(model.progress.bytes))").foregroundStyle(.secondary).monospacedDigit()
-                        Button("停止扫描") { model.cancel() }
+                        Text(tr("Files: %@  ·  %@", model.progress.count.formatted(), spaceSize(model.progress.bytes))).foregroundStyle(.secondary).monospacedDigit()
+                        Button(tr("Stop Scan")) { model.cancel() }
                     }
                 }.frame(maxWidth:.infinity,maxHeight:.infinity)
             } else if let report = model.report {
@@ -327,16 +327,16 @@ struct SpaceView:View {
                 footer
             } else {
                 VStack(spacing:16) {
-                    placeholder("externaldrive","尚无分析结果","扫描会统计所选目录及其子目录中的文件。")
-                    Button("开始扫描") { model.begin() }
+                    placeholder("externaldrive",tr("No Scan Results"),tr("The scan includes this folder and its subfolders."))
+                    Button(tr("Start Scan")) { model.begin() }
                 }.frame(maxWidth:.infinity,maxHeight:.infinity)
             }
         }.frame(width:884,height:565).background(surface).tint(accent)
             .onAppear { model.begin() }.onDisappear { model.cancel() }
             .interactiveDismissDisabled(model.cleaning)
             .sheet(isPresented:$state.review) { review }
-            .alert("空间分析",isPresented:Binding(get:{model.message != nil},set:{ if !$0 { model.message=nil } })) {
-                Button("好",role:.cancel) { model.message=nil }
+            .alert(tr("Disk Usage"),isPresented:Binding(get:{model.message != nil},set:{ if !$0 { model.message=nil } })) {
+                Button(tr("OK"),role:.cancel) { model.message=nil }
             } message:{ Text(model.message ?? "") }
     }
 }

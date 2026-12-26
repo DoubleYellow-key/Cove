@@ -1,7 +1,7 @@
 import Foundation
 
 enum Sort: String, CaseIterable {
-    case name = "名称", date = "修改时间", size = "大小", kind = "种类"
+    case name = "Name", date = "Date Modified", size = "Size", kind = "Kind"
 }
 
 struct Entry: Identifiable, Equatable {
@@ -22,7 +22,7 @@ struct Entry: Identifiable, Equatable {
         directory = target?.isDirectory == true && target?.isPackage != true
         modified = v?.contentModificationDate
         bytes = directory ? nil : v?.fileSize
-        kind = v?.isSymbolicLink == true ? "符号链接" : directory ? "文件夹" : (v?.isPackage == true ? (url.pathExtension == "app" ? "应用程序" : "程序包") : (url.pathExtension.isEmpty ? "文件" : url.pathExtension.uppercased() + " 文件"))
+        kind = v?.isSymbolicLink == true ? tr("Symbolic Link") : directory ? tr("Folder") : (v?.isPackage == true ? (url.pathExtension == "app" ? tr("Application") : tr("Package")) : (url.pathExtension.isEmpty ? tr("File") : tr("%@ file", url.pathExtension.uppercased())))
     }
 }
 
@@ -92,7 +92,7 @@ enum Files {
     static let fm = FileManager.default
     static func child(_ folder: URL, _ name: String) throws -> URL {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, name != ".", name != "..",
-              !name.contains("/"), !name.utf8.contains(0) else { throw FileProblem("请输入有效的名称，不能包含 /。") }
+              !name.contains("/"), !name.utf8.contains(0) else { throw FileProblem(tr("Enter a valid name without a slash (/).")) }
         return folder.appendingPathComponent(name, isDirectory: false)
     }
     static func exists(_ url: URL) -> Bool {
@@ -111,26 +111,26 @@ enum Files {
             guard let a = try source.resourceValues(forKeys: keys).fileResourceIdentifier,
                   let b = try target.resourceValues(forKeys: keys).fileResourceIdentifier, a.isEqual(b),
                   try !fm.contentsOfDirectory(atPath: target.deletingLastPathComponent().path).contains(name)
-            else { throw FileProblem("同名项目已存在，未覆盖。") }
+            else { throw FileProblem(tr("An item with this name already exists. Nothing was overwritten.")) }
         }
         try fm.moveItem(at: source, to: target)
         return target
     }
     static func transfer(_ source: URL, to folder: URL, move: Bool) throws -> URL {
         var dir: ObjCBool = false
-        guard fm.fileExists(atPath: folder.path, isDirectory: &dir), dir.boolValue else { throw FileProblem("目标文件夹不可用。") }
+        guard fm.fileExists(atPath: folder.path, isDirectory: &dir), dir.boolValue else { throw FileProblem(tr("The destination folder is unavailable.")) }
         let src = source.resolvingSymlinksInPath().standardizedFileURL
         let dst = folder.resolvingSymlinksInPath().standardizedFileURL
-        if dst.pathComponents.starts(with: src.pathComponents) { throw FileProblem("不能把文件夹放进它自身或子目录。") }
+        if dst.pathComponents.starts(with: src.pathComponents) { throw FileProblem(tr("A folder cannot be placed inside itself or one of its subfolders.")) }
         if move && source.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL.path == dst.path { return source }
         var target = try child(folder, source.lastPathComponent)
         if exists(target) {
-            guard !move else { throw FileProblem("目标已有同名项目，未移动。") }
+            guard !move else { throw FileProblem(tr("The destination already contains an item with this name. The item was not moved.")) }
             let ext = Entry(source).directory ? "" : source.pathExtension
             let stem = ext.isEmpty ? source.lastPathComponent : source.deletingPathExtension().lastPathComponent
             var n = 1
             repeat {
-                let suffix = n == 1 ? " 副本" : " 副本 \(n)"
+                let suffix = " " + (n == 1 ? tr("copy") : tr("copy %@", n))
                 target = try child(folder, stem + suffix + (ext.isEmpty ? "" : "." + ext))
                 n += 1
             } while exists(target)
