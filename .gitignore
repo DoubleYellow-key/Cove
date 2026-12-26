@@ -1,0 +1,12 @@
+.DS_Store
+._*
+*.app/
+*.zip
+*.dSYM/
+.Cove-build.*/
+.build/
+target/
+.env
+.env.*
+*.pem
+*.p12
