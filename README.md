@@ -138,6 +138,10 @@ open ./Cove.app
 | [Tests](Tests) · [test.sh](test.sh) | 文件操作、扫描器、跨语言调用、清理保护和翻译一致性测试 |
 | [Tools/Icon.swift](Tools/Icon.swift) · [build.sh](build.sh) | 图标生成、静态链接、应用打包和签名校验 |
 
+## 相关应用
+
+想在整理照片时快速选片？[Luma](https://github.com/DoubleYellow-key/Luma) 是一款独立的 macOS 图片查看器。打开一张图片就能用方向键浏览同一文件夹，按 **C** 并排比较两张照片，按 **P** 保留，再按 **⇧⌘E** 导出选中的原图。
+
 ## 反馈问题
 
 在 [Issues](https://github.com/DoubleYellow-key/Cove/issues) 中附上 Cove 版本、macOS 版本、界面语言、复现步骤、预期与实际结果。如果是磁盘占用问题，请说明是内置盘、外接盘还是网络共享，并注明所看的统计字段。上传截图前请遮住私人路径和文件名。

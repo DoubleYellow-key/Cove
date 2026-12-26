@@ -138,6 +138,10 @@ open ./Cove.app
 | [Tests](Tests) · [test.sh](test.sh) | File operations, scanner tests, Swift–Rust integration, cleanup checks and translation parity |
 | [Tools/Icon.swift](Tools/Icon.swift) · [build.sh](build.sh) | Icon generation, static linking, app packaging and signature checks |
 
+## Related app
+
+Use [Luma](https://github.com/DoubleYellow-key/Luma) to review photos while organizing a folder. Open one image and browse its neighbors with the arrow keys. Press **C** to compare two shots, **P** to pick a photo and **⇧⌘E** to export the picked originals. Luma runs independently on macOS.
+
 ## Report an issue
 
 Include your Cove and macOS versions, interface language, steps to reproduce, expected behavior and actual result in a [GitHub issue](https://github.com/DoubleYellow-key/Cove/issues). For disk usage questions, mention whether the folder is on an internal drive, external drive or network share and which figure you’re looking at. Redact private paths and file names in screenshots.
