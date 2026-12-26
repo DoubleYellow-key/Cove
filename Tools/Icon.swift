@@ -1,3 +1,6 @@
+// Copyright (C) 2026 DoubleYellow-key
+// SPDX-License-Identifier: GPL-3.0-only
+
 import AppKit
 let output = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
 func color(_ hex:Int) -> NSColor {

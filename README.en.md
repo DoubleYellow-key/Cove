@@ -1,6 +1,7 @@
 <div align="center">
   <img src="Cove.png" width="88" alt="Cove">
   <h1>Cove</h1>
+  <p><a href="LICENSE"><img alt="GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-FFD34E"></a></p>
   <p>Organize files side by side and see what’s taking up space on your Mac.</p>
   <p><a href="README.md">简体中文</a> · <strong>English</strong></p>
   <p><a href="https://github.com/DoubleYellow-key/Cove/releases/latest">Download for Mac</a> · <a href="#keyboard-shortcuts">Shortcuts</a> · <a href="#build-from-source">Build from source</a> · <a href="https://github.com/DoubleYellow-key/Cove/issues">Report an issue</a></p>
@@ -22,10 +23,10 @@ The app includes the Rust scanner. You can use it without installing developer t
 
 > The release uses an ad hoc signature and has not been notarized by Apple. If macOS blocks the app, check its source and checksum first. You can also build it locally using the instructions below.
 
-Run the following command in the download folder and compare its output with the SHA-256 value on the [v1.2.0 release page](https://github.com/DoubleYellow-key/Cove/releases/tag/v1.2.0).
+Run the following command in the download folder and compare its output with the SHA-256 value on the [v1.2.1 release page](https://github.com/DoubleYellow-key/Cove/releases/tag/v1.2.1).
 
 ```sh
-shasum -a 256 Cove-1.2.0-macOS-arm64.zip
+shasum -a 256 Cove-1.2.1-macOS-arm64.zip
 ```
 
 ## Change the language
@@ -140,3 +141,11 @@ open ./Cove.app
 ## Report an issue
 
 Include your Cove and macOS versions, interface language, steps to reproduce, expected behavior and actual result in a [GitHub issue](https://github.com/DoubleYellow-key/Cove/issues). For disk usage questions, mention whether the folder is on an internal drive, external drive or network share and which figure you’re looking at. Redact private paths and file names in screenshots.
+
+## License
+
+Copyright © 2026 DoubleYellow-key
+
+Cove is licensed under the [GNU General Public License, version 3 only (GPL-3.0-only)](LICENSE) and comes without any warranty. You may use, modify and sell Cove. When distributing a modified version, preserve the copyright and license notices, identify and date your changes, and make the corresponding source available to recipients under the same license.
+
+Choose **Cove → View License…** in the Mac menu bar to read the license offline. Each [release](https://github.com/DoubleYellow-key/Cove/releases) includes the matching source under **Source code**.

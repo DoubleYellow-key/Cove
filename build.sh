@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (C) 2026 DoubleYellow-key
+# SPDX-License-Identifier: GPL-3.0-only
+
 set -euo pipefail
 cd "$(dirname "$0")"
 TEMP_BUILD=$(mktemp -d "${TMPDIR:-/tmp}/cove-build.XXXXXXXX")
@@ -13,6 +16,7 @@ for lang in en zh-Hans; do
     cp Resources/"$lang".lproj/*.strings "$APP/Contents/Resources/$lang.lproj/"
 done
 cp Info.plist "$APP/Contents/Info.plist"
+cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
 MACOSX_DEPLOYMENT_TARGET=14.0 rustc --edition 2021 --crate-type staticlib -C opt-level=3 -C panic=abort Engine/scan.rs -o "$TEMP_BUILD/libscan.a"
 swiftc -import-objc-header Engine/Scan.h "$TEMP_BUILD/libscan.a" -swift-version 5 -target "$(uname -m)-apple-macosx14.0" -parse-as-library -O -whole-module-optimization Sources/[A-Z]*.swift -o "$APP/Contents/MacOS/Cove"
 codesign --force --sign - "$APP"
@@ -24,7 +28,7 @@ if [[ -d Cove.app ]]; then
     codesign --verify --deep --strict "$STAGE/Cove.app"
     mv "$STAGE/Cove.app/Contents/MacOS/Cove" Cove.app/Contents/MacOS/Cove
     mkdir -p Cove.app/Contents/Resources/{en,zh-Hans}.lproj
-    for resource in Info.plist Resources/Cove.icns Resources/Mark.png Resources/{en,zh-Hans}.lproj/{Localizable,InfoPlist}.strings _CodeSignature/CodeResources; do
+    for resource in Info.plist Resources/LICENSE.txt Resources/Cove.icns Resources/Mark.png Resources/{en,zh-Hans}.lproj/{Localizable,InfoPlist}.strings _CodeSignature/CodeResources; do
         mv "$STAGE/Cove.app/Contents/$resource" "Cove.app/Contents/$resource"
     done
     touch Cove.app

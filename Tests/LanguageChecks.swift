@@ -1,3 +1,6 @@
+// Copyright (C) 2026 DoubleYellow-key
+// SPDX-License-Identifier: GPL-3.0-only
+
 import Foundation
 
 @main struct LanguageChecks {
@@ -37,6 +40,7 @@ import Foundation
             precondition(AppLanguage.saved == language)
             precondition(browser.active === tab && browser.tabs.map(\.folder) == folders)
             precondition(tab.query.text == "项目" && tab.selection == [entry])
+            precondition(tr("View License…") == (zh ? "查看许可证…" : "View License…"))
             precondition(tr("New Tab") == (zh ? "新建标签页" : "New Tab"))
             precondition(tr(Sort.date.rawValue) == (zh ? "修改时间" : "Date Modified"))
             precondition(tr(SpaceTab.duplicates.rawValue) == (zh ? "重复文件" : "Duplicates"))

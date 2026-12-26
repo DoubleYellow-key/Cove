@@ -1,3 +1,6 @@
+// Copyright (C) 2026 DoubleYellow-key
+// SPDX-License-Identifier: GPL-3.0-only
+
 import SwiftUI
 
 extension Browser {
@@ -36,6 +39,13 @@ extension Browser {
         .defaultSize(width:1160,height:740)
         .windowStyle(.hiddenTitleBar)
         .commands {
+            CommandGroup(after:.appInfo) {
+                Button(tr("View License…")) {
+                    if let url = Bundle.main.url(forResource:"LICENSE",withExtension:"txt") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            }
             CommandGroup(replacing:.newItem) {
                 Group {
                     Button(tr("New Tab")) { model.add() }.keyboardShortcut("t")

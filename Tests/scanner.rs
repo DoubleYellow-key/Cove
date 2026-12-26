@@ -1,3 +1,6 @@
+// Copyright (C) 2026 DoubleYellow-key
+// SPDX-License-Identifier: GPL-3.0-only
+
 use super::*;
 use std::os::unix::fs::symlink;
 struct Fixture(PathBuf);

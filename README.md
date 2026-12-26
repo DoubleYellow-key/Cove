@@ -1,6 +1,7 @@
 <div align="center">
   <img src="Cove.png" width="88" alt="Cove">
   <h1>Cove</h1>
+  <p><a href="LICENSE"><img alt="GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-FFD34E"></a></p>
   <p>在两个目录之间整理文件，找出磁盘空间用在了哪里。</p>
   <p><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
   <p><a href="https://github.com/DoubleYellow-key/Cove/releases/latest">下载 Mac 版</a> · <a href="#快捷键">快捷键</a> · <a href="#从源码构建">从源码构建</a> · <a href="https://github.com/DoubleYellow-key/Cove/issues">反馈问题</a></p>
@@ -22,10 +23,10 @@ Cove 是一款原生 macOS 文件管理器。你可以在左栏按名称浏览�
 
 > 当前发布包使用本地临时签名，未经 Apple 公证。若 macOS 阻止打开，请先核对来源与文件校验值。也可以按下文说明自行构建。
 
-在下载目录执行以下命令，将输出与 [v1.2.0 发布页](https://github.com/DoubleYellow-key/Cove/releases/tag/v1.2.0) 列出的 SHA-256 比较。
+在下载目录执行以下命令，将输出与 [v1.2.1 发布页](https://github.com/DoubleYellow-key/Cove/releases/tag/v1.2.1) 列出的 SHA-256 比较。
 
 ```sh
-shasum -a 256 Cove-1.2.0-macOS-arm64.zip
+shasum -a 256 Cove-1.2.1-macOS-arm64.zip
 ```
 
 ## 切换语言
@@ -140,3 +141,11 @@ open ./Cove.app
 ## 反馈问题
 
 在 [Issues](https://github.com/DoubleYellow-key/Cove/issues) 中附上 Cove 版本、macOS 版本、界面语言、复现步骤、预期与实际结果。如果是磁盘占用问题，请说明是内置盘、外接盘还是网络共享，并注明所看的统计字段。上传截图前请遮住私人路径和文件名。
+
+## 许可证
+
+Copyright © 2026 DoubleYellow-key
+
+Cove 采用 [GNU 通用公共许可证第 3 版（GPL-3.0-only）](LICENSE)，不提供任何担保。你可以使用、修改和销售 Cove。分发修改版时，须保留版权和许可声明，注明修改及日期，并按同一许可证向接收者提供对应源码。
+
+在 Mac 菜单栏选择 **Cove → 查看许可证…** 可离线阅读原文。每个版本的对应源码可在 [发布页](https://github.com/DoubleYellow-key/Cove/releases) 的 **Source code** 下下载。

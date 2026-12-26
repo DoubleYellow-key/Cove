@@ -1,3 +1,6 @@
+// Copyright (C) 2026 DoubleYellow-key
+// SPDX-License-Identifier: GPL-3.0-only
+
 // Dependency-free macOS scanner. Only the Swift host can perform a Trash operation.
 use std::{
     collections::{HashMap, HashSet},
